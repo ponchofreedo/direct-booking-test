@@ -12,7 +12,7 @@ export function DateRangeField({ trip, onChange }: { trip: Trip; onChange: (chec
   const [open, setOpen] = useState(false)
   return (
     <Popover open={open} onOpenChange={setOpen} trigger={
-      <><CalendarDays className="size-4" aria-hidden />{formatShortRange(trip.checkIn, trip.checkOut)}, {trip.checkOut.slice(0, 4)}</>
+      <><CalendarDays className="size-4" aria-hidden />{formatShortRange(trip.checkIn, trip.checkOut)}, {trip.checkOut.slice(0, 4)}<span className="text-link ml-auto text-sm font-semibold">Change</span></>
     }>
       <RangeCalendar trip={trip} onPick={(a, b) => { onChange(a, b); setOpen(false) }} />
     </Popover>
@@ -62,7 +62,7 @@ function Popover({ open, onOpenChange, trigger, children }: { open: boolean; onO
   return (
     <div ref={ref} className="relative">
       <button type="button" aria-expanded={open} onClick={() => onOpenChange(!open)}
-        className={cn('border-input bg-background flex h-11 w-full items-center gap-2 rounded-field border px-3 text-left text-sm', open && 'border-ring ring-ring/50 ring-[3px]')}>
+        className={cn('border-input bg-background flex h-11 w-full cursor-pointer items-center gap-2 rounded-field border px-3 text-left text-sm', open && 'border-ring ring-ring/50 ring-[3px]')}>
         {trigger}
       </button>
       {open && (
