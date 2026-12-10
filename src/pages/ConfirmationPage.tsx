@@ -1,8 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { useLocation, useParams } from 'react-router-dom'
-import { CalendarClock, Check, CircleCheck, CreditCard, LifeBuoy, Users, XCircle } from 'lucide-react'
+import { CalendarClock, Check, CreditCard, LifeBuoy, Users, XCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import BookedCheck from '@/components/BookedCheck'
 import CancellationPolicy from '@/components/CancellationPolicy'
 import NotFound from '@/components/NotFound'
 import TripSummary from '@/components/checkout/TripSummary'
@@ -36,10 +37,11 @@ export default function ConfirmationPage() {
     setCopied(true)
   }
 
+  // Quick fade in after the booking interstitial (tw-animate-css), off for reduced motion
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-6 pb-16 lg:px-6">
+    <div className="animate-in fade-in mx-auto max-w-6xl px-4 pt-6 pb-16 duration-300 motion-reduce:animate-none lg:px-6">
       <div className="flex items-center gap-3">
-        <CircleCheck className="text-teal-strong size-8 shrink-0" aria-hidden />
+        <BookedCheck className="size-8" />
         <h1 className="text-3xl">You're booked</h1>
       </div>
       <p className="text-muted-foreground mt-2 text-sm">
@@ -86,11 +88,11 @@ export default function ConfirmationPage() {
               </TimelineRow>
               {plan === 'split' && (
                 <>
-                  <TimelineRow dot="border border-foreground bg-card" line="bg-foreground" date={formatDate(reminderDate)}>
+                  <TimelineRow dot="border-2 border-foreground bg-card" line="bg-primary" date={formatDate(reminderDate)}>
                     Reminder email before your balance is charged{' '}
                     <span className="text-muted-foreground rounded-full border px-2 py-0.5 text-xs font-semibold whitespace-nowrap">Proposed feature</span>
                   </TimelineRow>
-                  <TimelineRow dot="border-2 border-foreground bg-card" line="bg-border" date={`${formatDate(q.balanceDueDate)}, ${REFUND_CUTOFF_TIME}`}>
+                  <TimelineRow dot="border border-foreground bg-card" line="bg-border" date={`${formatDate(q.balanceDueDate)}, ${REFUND_CUTOFF_TIME}`}>
                     {formatMoney(q.dueLater)} balance charged automatically, and your free-cancellation window closes.{' '}
                     <button type="button" className="text-link font-semibold underline-offset-2 hover:underline">Pay balance now</button>
                   </TimelineRow>

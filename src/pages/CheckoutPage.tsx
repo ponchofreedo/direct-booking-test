@@ -7,6 +7,7 @@ import CancellationPolicy from '@/components/CancellationPolicy'
 import NotFound from '@/components/NotFound'
 import TripSummary from '@/components/checkout/TripSummary'
 import SaveTripDialog from '@/components/checkout/SaveTripDialog'
+import BookingInterstitial from '@/components/checkout/BookingInterstitial'
 import { cn } from '@/lib/utils'
 import { REFUND_CUTOFF_TIME, formatDate, formatMoney, getListing, quote } from '@/data/listing'
 import { useTrip } from '@/data/trip-context'
@@ -35,6 +36,7 @@ export default function CheckoutPage() {
   const listing = getListing(id)
   const [plan, setPlan] = useState<PayPlan>('split')
   const [saveOpen, setSaveOpen] = useState(false)
+  const [booked, setBooked] = useState(false)
   const [promoOpen, setPromoOpen] = useState(false)
   useReturnPrompt(() => setSaveOpen(true))
   const [trip, setTrip] = useTrip()
@@ -104,7 +106,7 @@ export default function CheckoutPage() {
             if (!planDone) { setOpen('plan'); document.getElementById('step-1')?.scrollIntoView({ behavior: 'smooth' }); return }
             if (!detailsDone) { setOpen('details'); document.getElementById('step-2')?.scrollIntoView({ behavior: 'smooth' }); return }
             if (!paymentDone) { setOpen('payment'); document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }); return }
-            navigate(`/confirmation/${listing.id}`, { state: { plan } })
+            setBooked(true)
           }}
         >
           {/* 1. When to pay */}
@@ -235,6 +237,14 @@ export default function CheckoutPage() {
       </div>
 
       <SaveTripDialog listing={listing} q={q} open={saveOpen} onClose={() => setSaveOpen(false)} />
+      {booked && (
+        <BookingInterstitial
+          onDone={() => {
+            window.scrollTo(0, 0)
+            navigate(`/confirmation/${listing.id}`, { state: { plan } })
+          }}
+        />
+      )}
     </div>
   )
 }

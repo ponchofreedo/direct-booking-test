@@ -16,12 +16,15 @@
 - Best-price copy uses evolve.com's own checkout claims ("Best Rate Guarantee", "24/7 support", seen on step 1 of their checkout, Dec 9); we don't invent a stronger promise. Earlier note: checkout "Booking direct... direct rate" and confirmation "direct rate, no promo code needed": phrased as direct-booking benefits, not a best-price guarantee. The brief only says booking direct "usually" gives the best price.
 - Balance reminder email 3 days before the charge (confirmation copy) is a proposed feature, not something evolve.com was seen doing.
 - Hidden promo field: a visible promo box sends some guests off hunting for codes mid-checkout. Common e-commerce pattern, not tested here.
+- Best Rate Guarantee (8:45 PM, Zach): evolve.com shows "Best Rate Guarantee" at checkout as marketing copy, and Zach found no published terms for it. The prototype only repeats Evolve's own claim to frame booking direct as the advantage, and never states a specific price outcome (e.g. "you got the lowest price").
 
 ## Decision log
 <!-- Each decision and the reason, one line. -->
 - Red CTA used only twice (go to checkout, complete booking); secondary actions use red outline. Keeps the commit moments unmistakable.
 - Ink text on teal fills, not white: white on #1ab2c5 is 2.56:1 and fails AA; ink is 4.5:1.
 - CTA buttons use the large size: white on #d24f45 is 4.25:1, which only passes AA at large text.
+- 8:35 PM (Zach, bonus beyond the time box): Book now opens a full-screen success interstitial (ring fills clockwise, check draws, "You're booked" + confirmation line), then confirmation fades in after about 2 s. Why: the hard cut from checkout to a dense page felt jarring; one beat confirms the payment worked before the details. CSS/SVG only; reduced motion shows the static check and hands off after 1.2 s. The confirmation heading uses the same BookedCheck drawing, so there's no jump.
+- 8:40 PM (Zach, bonus): the interstitial now ends on the listing's "Book direct with Evolve" tile, reworded to "You booked direct with Evolve / You're covered by Evolve's Best Rate Guarantee." (Zach's copy; the title already says direct) It fades in after the text, and the hold is now 4 s (2 s with reduced motion). Why: it reinforces the direct-booking payoff at the moment of success. The claim stays limited to Evolve's own guarantee, with no "best price" claim.
 - Text links and small teal text use #0e7c8a (4.9:1); #1ab2c5 is kept for fills and accents because it fails AA as text.
 - Radius 16 controls / 12 fields / 24 cards: softer, friendlier feel than evolve.com's current corners.
 - Spacing reuses Tailwind's 4px base instead of a custom scale: same values, no config.
@@ -90,6 +93,7 @@
 - 8:14 PM (Zach): demo footer copied from evolve.com's layout (ink background, four link columns, legal links; placeholder links) on search, listing and confirmation. Checkout has none, to keep the guest focused.
 - Listing update phase: 7:52 to 8:13 PM (about 21 min). Zach signed off at 8:13 PM. About 3h02m counted.
 - Time box extended to 3.5 hours max (Zach, 7:51 PM), about 30 min over the 3-hour cap, and he'll say so openly. Delivery and bundling are weighted less than solutioning.
+- Bonus, beyond the 3.5h box: booking success interstitial, about 15 min (8:32 to 8:47 PM). Not counted toward the time box.
 
 ## With more time
 - Availability doubt: nothing at checkout says the dates are held while the guest books. Next step: show held dates with a real hold window, which needs Evolve ops support.
