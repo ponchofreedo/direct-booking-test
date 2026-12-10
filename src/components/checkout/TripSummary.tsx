@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
  * Pass `onChangeTrip` (checkout) to show live date and guest fields, the same pattern as the listing widget.
  * Changes apply at once; a date change that moves the price gets an inline message right below.
  */
-export default function TripSummary({ listing, q, onChangeTrip, splitPayment = false, defaultOpen = false, className }: {
-  listing: Listing; q: Quote; onChangeTrip?: (t: Trip) => void; splitPayment?: boolean; defaultOpen?: boolean; className?: string
+export default function TripSummary({ listing, q, onChangeTrip, splitPayment = false, affirm = false, defaultOpen = false, className }: {
+  listing: Listing; q: Quote; onChangeTrip?: (t: Trip) => void; splitPayment?: boolean; affirm?: boolean; defaultOpen?: boolean; className?: string
 }) {
   const d = getDetails(listing)
   const { trip } = q
@@ -84,6 +84,12 @@ export default function TripSummary({ listing, q, onChangeTrip, splitPayment = f
             <div className="flex justify-between font-bold"><dt>Due today</dt><dd>{formatMoney(q.dueToday)}</dd></div>
             <div className="flex justify-between"><dt>Due {formatDate(q.balanceDueDate)}</dt><dd>{formatMoney(q.dueLater)}</dd></div>
           </dl>
+        )}
+        {/* Affirm: no Evolve due-today/due-later split; the guest repays Affirm */}
+        {affirm && (
+          <p className="bg-card mt-3 rounded-field p-3 text-sm">
+            <span className="font-bold">Financed through Affirm</span>, 3 to 12 months, subject to approval
+          </p>
         )}
         <Collapsible defaultOpen={defaultOpen}>
           <CollapsibleTrigger className="group text-link mt-2 flex items-center gap-1 text-sm font-semibold">

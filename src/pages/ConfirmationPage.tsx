@@ -17,14 +17,13 @@ import { useTrip } from '@/data/trip-context'
  */
 export default function ConfirmationPage() {
   const { id = '' } = useParams()
-  const { state } = useLocation() as { state: { plan?: 'split' | 'full' } | null }
+  const { state } = useLocation() as { state: { plan?: 'split' | 'affirm' } | null }
   const plan = state?.plan ?? 'split'
   const listing = getListing(id)
   const [copied, setCopied] = useState(false)
   const [trip] = useTrip()
   if (!listing) return <NotFound />
   const q = quote(listing, trip)
-  const paidToday = plan === 'split' ? q.dueToday : q.total
   // Proposed feature (assumption): reminder email 3 days before the balance charge
   const reminderDate = addDays(q.balanceDueDate, -3)
 
@@ -50,7 +49,7 @@ export default function ConfirmationPage() {
 
       <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
         <aside className="lg:order-last">
-          <TripSummary listing={listing} q={q} />
+          <TripSummary listing={listing} q={q} affirm={plan === 'affirm'} />
           {/* Manage booking (visual only). Teal outline, never red: red stays reserved for Reserve and Book now */}
           <div className="mt-4 grid gap-2">
             {plan === 'split' && (
@@ -83,8 +82,8 @@ export default function ConfirmationPage() {
             <ol className="text-sm">
               <TimelineRow dot="bg-foreground" line="bg-foreground" date="Today">
                 {plan === 'split'
-                  ? <>{formatMoney(paidToday)} charged</>
-                  : <>{formatMoney(paidToday)} paid in full. Nothing more to pay.</>}
+                  ? <>{formatMoney(q.dueToday)} charged</>
+                  : <>{formatMoney(q.total)} financed through Affirm. You'll make your payments to Affirm, not Evolve. Nothing is due to Evolve.</>}
               </TimelineRow>
               {plan === 'split' && (
                 <>

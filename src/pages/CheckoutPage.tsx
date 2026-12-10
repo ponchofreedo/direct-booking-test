@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Banknote, Check, Clock, ChevronLeft, CreditCard, Home, Landmark, Lock, Receipt, Wallet } from 'lucide-react'
+import { Banknote, Check, Clock, ChevronLeft, CreditCard, Home, Info, Landmark, Lock, Receipt, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input, Label } from '@/components/ui/input'
 import CancellationPolicy from '@/components/CancellationPolicy'
@@ -12,7 +12,8 @@ import { cn } from '@/lib/utils'
 import { REFUND_CUTOFF_TIME, formatDate, formatMoney, getListing, quote } from '@/data/listing'
 import { useTrip } from '@/data/trip-context'
 
-type PayPlan = 'split' | 'full'
+/** Evolve offers a deposit or Affirm financing, never pay-in-full (evolve.com checkout, Dec 9). */
+type PayPlan = 'split' | 'affirm'
 type Step = 'plan' | 'details' | 'payment'
 type Method = 'card' | 'bank' | 'google'
 const METHODS: { id: Method; label: string; icon: typeof CreditCard }[] = [
@@ -49,6 +50,8 @@ export default function CheckoutPage() {
   const [method, setMethod] = useState<Method>('card')
   const [paymentLabel, setPaymentLabel] = useState<string | null>(null)
   const paymentDone = paymentLabel !== null
+  // With Affirm there is no card step here: Affirm collects payment after the redirect.
+  const paymentReady = plan === 'affirm' || paymentDone
   const fullName = [details.first, details.last].filter(Boolean).join(' ') || MOCK_GUEST.name
   /** After finishing a step, open the first step that still isn't done (or none). */
   function advance(done: Record<Step, boolean>) {
@@ -61,7 +64,6 @@ export default function CheckoutPage() {
 
   if (!listing) return <NotFound />
   const q = quote(listing, trip)
-  const payToday = plan === 'split' ? q.dueToday : q.total
   const refundBy = `${formatDate(q.fullRefundUntil)}, ${REFUND_CUTOFF_TIME}`
 
   return (
@@ -89,7 +91,7 @@ export default function CheckoutPage() {
         {/* Summary: first on phones, sticky sidebar on desktop */}
         <aside className="lg:order-last">
           <div className="space-y-4 lg:sticky lg:top-6">
-            <TripSummary listing={listing} q={q} onChangeTrip={setTrip} splitPayment={plan === 'split'} />
+            <TripSummary listing={listing} q={q} onChangeTrip={setTrip} splitPayment={plan === 'split'} affirm={plan === 'affirm'} />
             {/* Availability: honest status, no countdown or scarcity claim (MOCK: every date shows as available) */}
             <ul className="bg-accent-teal rounded-card p-5 text-sm">
               <Cue icon={<Clock aria-hidden />} title="Good news, these dates are open">Book now to claim them.</Cue>
@@ -105,7 +107,7 @@ export default function CheckoutPage() {
             // Book now with a step still open: send the guest to the first unfinished step instead of failing.
             if (!planDone) { setOpen('plan'); document.getElementById('step-1')?.scrollIntoView({ behavior: 'smooth' }); return }
             if (!detailsDone) { setOpen('details'); document.getElementById('step-2')?.scrollIntoView({ behavior: 'smooth' }); return }
-            if (!paymentDone) { setOpen('payment'); document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }); return }
+            if (!paymentReady) { setOpen('payment'); document.getElementById('step-3')?.scrollIntoView({ behavior: 'smooth' }); return }
             setBooked(true)
           }}
         >
@@ -115,7 +117,7 @@ export default function CheckoutPage() {
             onChange={() => setOpen('plan')}
             summary={plan === 'split'
               ? <><strong>Pay {formatMoney(q.dueToday)} today</strong>, {formatMoney(q.dueLater)} on {formatDate(q.balanceDueDate)}</>
-              : <><strong>Pay {formatMoney(q.total)} today</strong>, in full</>}
+              : <><strong>Finance {formatMoney(q.total)} with Affirm</strong>, 3 to 12 months</>}
           >
             <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment plan">
               <PlanOption
@@ -126,11 +128,22 @@ export default function CheckoutPage() {
                 The remaining {formatMoney(q.dueLater)} is charged automatically on {formatDate(q.balanceDueDate)}, the last
                 day for a full refund. Cancel before then and you get everything back.
               </PlanOption>
-              <PlanOption checked={plan === 'full'} onSelect={() => setPlan('full')} title={`Pay ${formatMoney(q.total)} in full`}>
-                One payment, nothing more to pay later. Still fully refundable until {refundBy}.
+              <PlanOption checked={plan === 'affirm'} onSelect={() => setPlan('affirm')} title="Pay over time with Affirm">
+                Finance the full {formatMoney(q.total)} total, all fees and taxes included, and pay it back over 3 to 12 months.
+                Subject to approval.
               </PlanOption>
             </div>
-            <Button type="button" variant="outline" className="mt-4 w-full" onClick={() => { setPlanDone(true); advance({ plan: true, details: detailsDone, payment: paymentDone }) }}>
+            {plan === 'affirm' && (
+              <div className="bg-muted mt-3 flex gap-3 rounded-field p-4 text-sm">
+                <Info className="text-teal-strong mt-0.5 size-5 shrink-0" aria-hidden />
+                <p>
+                  <strong>You'll repay Affirm, not Evolve.</strong> After you continue, you'll be redirected to Affirm to check
+                  your eligibility and choose a plan. Your booking total stays {formatMoney(q.total)}, and the same free
+                  cancellation applies until {refundBy}, with any refund handled through Affirm.
+                </p>
+              </div>
+            )}
+            <Button type="button" variant="outline" className="mt-4 w-full" onClick={() => { setPlanDone(true); advance({ plan: true, details: detailsDone, payment: paymentReady }) }}>
               Continue
             </Button>
           </StepSection>
@@ -152,12 +165,19 @@ export default function CheckoutPage() {
               <input type="checkbox" className="accent-[var(--evolve-teal-strong)] mt-1 size-4 shrink-0" />
               Send me travel ideas and offers from Evolve (optional)
             </label>
-            <Button type="button" variant="outline" className="mt-4 w-full" onClick={() => { setDetailsDone(true); advance({ plan: planDone, details: true, payment: paymentDone }) }}>
-              Continue to payment
+            <Button type="button" variant="outline" className="mt-4 w-full" onClick={() => { setDetailsDone(true); advance({ plan: planDone, details: true, payment: paymentReady }) }}>
+              {plan === 'affirm' ? 'Continue' : 'Continue to payment'}
             </Button>
           </StepSection>
 
           {/* 3. Payment: wallets complete in one tap; card collapses to "Card ending 1234" */}
+          {plan === 'affirm' ? (
+            // Affirm: no card, bank or wallet here. The step stays visible so the numbering holds, collapsed with a note.
+            <StepSection n={3} title="Payment" open={false} done locked onChange={() => {}}
+              summary={<><strong>Handled by Affirm.</strong> You'll set up your payments with Affirm after you continue.</>}>
+              {null}
+            </StepSection>
+          ) : (
           <StepSection
             n={3} title="Payment" open={open === 'payment'} done={paymentDone}
             onChange={() => setOpen('payment')}
@@ -203,6 +223,7 @@ export default function CheckoutPage() {
               {method === 'card' ? 'Use this card' : method === 'bank' ? 'Use bank account' : 'Use Google Pay'}
             </Button>
           </StepSection>
+          )}
 
           {/* 4. Cancellation, right before commitment */}
 
@@ -219,11 +240,15 @@ export default function CheckoutPage() {
               </span>
             </label>
             <Button type="submit" variant="cta" size="lg" className="mt-6! w-full">
-              Book now · Pay {formatMoney(payToday)}
+              {plan === 'affirm' ? 'Continue with Affirm' : `Book now · Pay ${formatMoney(q.dueToday)}`}
             </Button>
-            {plan === 'split' && (
+            {plan === 'split' ? (
               <p className="text-center text-sm font-semibold">
                 The remaining {formatMoney(q.dueLater)} is due by {formatDate(q.balanceDueDate)}.
+              </p>
+            ) : (
+              <p className="text-center text-sm font-semibold">
+                You'll finish on Affirm. Financing is subject to approval, and you'll repay Affirm, not Evolve.
               </p>
             )}
             <p className="text-muted-foreground flex items-center justify-center gap-1 text-center text-xs">
@@ -277,8 +302,8 @@ function Cue({ icon, title, children }: { icon: ReactNode; title: string; childr
 }
 
 /** Collapsible form step. Open: full fields. Done and closed: one-line summary plus "Change". */
-function StepSection({ n, title, note, open, done, summary, onChange, children }: {
-  n: number; title: string; note?: string; open: boolean; done: boolean; summary: ReactNode; onChange: () => void; children: ReactNode
+function StepSection({ n, title, note, open, done, locked, summary, onChange, children }: {
+  n: number; title: string; note?: string; open: boolean; done: boolean; locked?: boolean; summary: ReactNode; onChange: () => void; children: ReactNode
 }) {
   return (
     <section id={`step-${n}`} className={cn('scroll-mt-6', !open && n < 3 && 'border-b pb-6')}>
@@ -290,7 +315,7 @@ function StepSection({ n, title, note, open, done, summary, onChange, children }
           </span>
           {title}
         </h2>
-        {!open && done && (
+        {!open && done && !locked && (
           <Button type="button" variant="link" size="sm" className="px-0" onClick={onChange}>Change</Button>
         )}
       </div>

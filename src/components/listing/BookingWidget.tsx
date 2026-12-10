@@ -79,6 +79,7 @@ export default function BookingWidget({ listing, q, showCta = true, className }:
             <dd>{formatMoney(q.dueLater)}</dd>
           </div>
         </dl>
+        <p className="text-muted-foreground -mt-2 text-xs">Or pay over time with Affirm at checkout.</p>
 
         {/* Refund deadline as a trust cue */}
         {/* Same treatment as the checkout banner: pale surface, teal circle with the cash icon */}
