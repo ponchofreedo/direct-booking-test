@@ -1,20 +1,21 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import SiteHeader from '@/components/SiteHeader'
+import SiteFooter from '@/components/SiteFooter'
 import SearchPage from '@/pages/SearchPage'
 import ListingPage from '@/pages/ListingPage'
 import CheckoutPage from '@/pages/CheckoutPage'
 import ConfirmationPage from '@/pages/ConfirmationPage'
-import { IS_MOCK } from '@/data/listing'
+import { cn } from '@/lib/utils'
 
 export default function App() {
+  // Flow pages manage their own width (gallery, two-column checkout); only fallbacks use the narrow column.
+  const { pathname } = useLocation()
+  const fullWidth = pathname === '/' || ['/listing/', '/checkout/', '/confirmation/'].some((p) => pathname.startsWith(p))
+
   return (
     <div className="min-h-dvh">
-      <header className="border-b">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <Link to="/" className="font-semibold">Evolve (prototype)</Link>
-          {IS_MOCK && <span className="text-muted-foreground text-xs">Mock data</span>}
-        </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <SiteHeader />
+      <main className={cn(!fullWidth && 'mx-auto max-w-3xl px-4 py-6')}>
         <Routes>
           <Route path="/" element={<SearchPage />} />
           <Route path="/listing/:id" element={<ListingPage />} />
@@ -23,6 +24,10 @@ export default function App() {
           <Route path="*" element={<p>Page not found. <Link className="underline" to="/">Back to search</Link></p>} />
         </Routes>
       </main>
+      {/* Demo footer on search, listing and confirmation (not checkout). Extra bottom padding on the listing clears the phone Reserve bar. */}
+      {(pathname === '/' || pathname.startsWith('/listing/') || pathname.startsWith('/confirmation/')) && (
+        <SiteFooter className={pathname.startsWith('/listing/') ? 'pb-24 lg:pb-0' : ''} />
+      )}
     </div>
   )
 }

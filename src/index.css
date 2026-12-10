@@ -1,34 +1,78 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Default shadcn neutral tokens. Design tokens replace these in the next step. */
+/*
+  Evolve design tokens. Source: evolve.com screenshots (Dec 9). Usage rules live in CLAUDE.md.
+  Layer 1 = raw brand values. Layer 2 = shadcn semantic variables. Layer 3 = @theme (Tailwind classes).
+  Components use semantic classes (bg-primary, text-foreground, bg-cta...), never raw hex.
+*/
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* ---- Layer 1: brand palette ---- */
+  --evolve-ink: #093f46;          /* headings + body text */
+  --evolve-ink-soft: #557479;     /* secondary text, 5.0:1 on white. Derived, not from evolve.com */
+  --evolve-teal: #1ab2c5;         /* brand / interactive. 2.56:1 on white: fills + accents only */
+  --evolve-teal-strong: #0e7c8a;  /* text-level teal (links, small interactive text), 4.9:1 on white */
+  --evolve-red: #d24f45;          /* primary CTA. Max twice in the flow */
+  --evolve-plum: #854592;         /* tags */
+  --evolve-sun: #f9a11e;          /* rating stars only (icon, never text) */
+  --evolve-sun-tint: #f9a11e26;   /* accent tints (15% alpha) */
+  --evolve-teal-tint: #1ab2c526;
+  --evolve-lime-tint: #c0d20f26;
+  --evolve-line: #d5e3e5;         /* borders. Derived */
+  --evolve-hairline: #093f4614;   /* ink at 8%: very faint outline on shadowed cards. Derived */
+  --evolve-surface: #f4f8f9;      /* muted surface. Derived */
+
+  /* ---- Layer 2: shadcn semantic variables ---- */
+  --background: #ffffff;
+  --foreground: var(--evolve-ink);
+  --card: #ffffff;
+  --card-foreground: var(--evolve-ink);
+  --primary: var(--evolve-teal);
+  --primary-foreground: var(--evolve-ink);   /* ink on teal = 4.5:1. White on teal fails (2.56:1) */
+  --secondary: var(--evolve-teal-tint);
+  --secondary-foreground: var(--evolve-ink);
+  --muted: var(--evolve-surface);
+  --muted-foreground: var(--evolve-ink-soft);
+  --accent: var(--evolve-teal-tint);
+  --accent-foreground: var(--evolve-ink);
+  --destructive: var(--evolve-red);          /* errors only, at text/icon level */
+  --border: var(--evolve-line);
+  --hairline: var(--evolve-hairline);
+  --input: var(--evolve-line);
+  --ring: var(--evolve-teal);
+  --cta: var(--evolve-red);
+  --cta-foreground: #ffffff;                 /* 4.25:1: needs >=18px bold label (AA large) */
+  --link: var(--evolve-teal-strong);         /* teal text must use this, never --evolve-teal */
+  --tag: var(--evolve-plum);
+  --tag-foreground: #ffffff;
+  --rating: var(--evolve-sun);
+  --accent-sun: var(--evolve-sun-tint);
+  --accent-teal: var(--evolve-teal-tint);
+  --accent-lime: var(--evolve-lime-tint);
+
+  /* Radius */
+  --radius: 1rem; /* 16px base for interactive elements */
 }
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Fonts */
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  /* Radius: rounded-control (16), rounded-field (12), rounded-card (24). sm/md/lg kept for shadcn internals. */
+  --radius-control: 1rem;
+  --radius-field: 0.75rem;
+  --radius-card: 1.5rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  /* Spacing: Tailwind's default --spacing (0.25rem = 4px) already gives the scale.
+     Allowed steps: 1=4, 2=8, 3=12, 4=16, 5=20, 6=24, 8=32, 10=40 (then 12=48, 16=64 for page-level gaps). */
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -43,11 +87,23 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-hairline: var(--hairline);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-cta: var(--cta);
+  --color-cta-foreground: var(--cta-foreground);
+  --color-link: var(--link);
+  --color-tag: var(--tag);
+  --color-tag-foreground: var(--tag-foreground);
+  --color-rating: var(--rating);
+  --color-accent-sun: var(--accent-sun);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-lime: var(--accent-lime);
+  --color-teal-strong: var(--evolve-teal-strong);
 }
 
 @layer base {
   * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground; }
+  body { @apply bg-background text-foreground font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-heading font-bold text-foreground; }
 }

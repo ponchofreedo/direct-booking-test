@@ -1,30 +1,32 @@
-import { formatMoney, type Quote } from '@/data/listing'
+import { TAX_EXPLANATION, formatMoney, type Quote } from '@/data/listing'
 
-/** Placeholder price breakdown. Reads only from a Quote, never computes prices itself. */
-export default function PriceBreakdown({ q }: { q: Quote }) {
+/** Itemized price, each fee with a one-line explanation. Reads only from a Quote, never computes prices. */
+export default function PriceBreakdown({ q, showTotal = true }: { q: Quote; showTotal?: boolean }) {
   return (
-    <dl className="space-y-2 text-sm">
-      <div className="flex justify-between">
-        <dt>{formatMoney(q.nightlyRate)} x {q.nights} nights</dt>
-        <dd>{formatMoney(q.lodging)}</dd>
-      </div>
+    <dl className="space-y-3 text-sm">
+      <Row label={`${q.nights} nights · avg ${formatMoney(q.nightlyRate)}/night`} amount={q.lodging} />
       {q.fees.map((f) => (
-        <div key={f.id}>
-          <div className="flex justify-between">
-            <dt>{f.label}</dt>
-            <dd>{formatMoney(f.amount)}</dd>
-          </div>
-          <p className="text-muted-foreground text-xs">{f.explanation}</p>
-        </div>
+        <Row key={f.id} label={f.label} amount={f.amount} note={f.explanation} />
       ))}
-      <div className="flex justify-between">
-        <dt>Taxes</dt>
-        <dd>{formatMoney(q.taxes)}</dd>
-      </div>
-      <div className="flex justify-between border-t pt-2 font-semibold">
-        <dt>Total</dt>
-        <dd>{formatMoney(q.total)}</dd>
-      </div>
+      <Row label="Taxes" amount={q.taxes} note={TAX_EXPLANATION} />
+      {showTotal && (
+        <div className="flex justify-between border-t pt-3 font-bold">
+          <dt>Total</dt>
+          <dd>{formatMoney(q.total)}</dd>
+        </div>
+      )}
     </dl>
+  )
+}
+
+function Row({ label, amount, note }: { label: string; amount: number; note?: string }) {
+  return (
+    <div>
+      <div className="flex justify-between gap-4">
+        <dt className="font-medium">{label}</dt>
+        <dd>{formatMoney(amount)}</dd>
+      </div>
+      {note && <p className="text-muted-foreground mt-0.5 text-xs">{note}</p>}
+    </div>
   )
 }
